@@ -33,12 +33,17 @@ object Cities {
         if (q.isEmpty() || q.any { it.code < 0x4e00 || it.code > 0x9fff }) return null
         val cities = load(context)
         fun inProvince(city: City) = city.province.isNotEmpty() && q.startsWith(city.province)
-        fun rest(city: City) = short(q.removePrefix(city.province).trimStart('省', '市').replace(region, ""))
+        // What follows the province, with and without the province's own 省 or 市: a place's name can
+        // start with 市 too (山东省市中区, 山东市南区, 广东市桥).
+        fun rests(city: City): List<String> {
+            val rest = q.removePrefix(city.province).replace(region, "")
+            return if (rest.startsWith('省') || rest.startsWith('市')) listOf(short(rest.drop(1)), short(rest)) else listOf(short(rest))
+        }
         // Names before aliases: some places have another place's name as an alias (北京朝阳 is one of 朝外's).
         return cities.firstOrNull { it.name == short(q) }
-            ?: cities.firstOrNull { inProvince(it) && it.name == rest(it) }
+            ?: cities.firstOrNull { inProvince(it) && it.name in rests(it) }
             ?: cities.firstOrNull { short(q) in it.aliases }
-            ?: cities.firstOrNull { inProvince(it) && rest(it) in it.aliases }
+            ?: cities.firstOrNull { inProvince(it) && rests(it).any { r -> r in it.aliases } }
     }
 
     /** The listed place called [name] nearest to a point, if one is within [km]. */

@@ -29,4 +29,14 @@ class CitiesTest {
         assertEquals("乌鲁木齐", find("新疆维吾尔自治区乌鲁木齐市"))
         assertEquals("银川", find("宁夏回族自治区银川市"))
     }
+
+    @Test fun namesThatStartWithShiAfterTheProvince() {
+        // Typed alone, 市中 is Sichuan's (first in the table); the province is the only way to Shandong's.
+        assertEquals("山东", Cities.find(app, "山东市中区")?.province)
+        assertEquals("山东", Cities.find(app, "山东省市中区")?.province)
+        assertEquals("市南", find("山东省市南区"))
+        assertEquals("市北", find("山东市北区"))
+        assertEquals("市桥", find("广东市桥"))
+        assertEquals("朝阳", find("北京市朝阳区"))
+    }
 }
